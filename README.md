@@ -15,7 +15,7 @@ verifier confirms the business state (correct plan, exactly one charge, exactly 
 ## Competition submission
 | | |
 |---|---|
-| Judge access | [docs/JUDGE_ACCESS.md](docs/JUDGE_ACCESS.md). Public URL: **not yet deployed** (deployment-ready: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
+| Judge access | [docs/JUDGE_ACCESS.md](docs/JUDGE_ACCESS.md). Public URL: <https://integrationrescue-demo.onrender.com> (access code sent privately with the submission; Render free plan, first load can be slow) |
 | Agent Card | [competition/AGENT_CARD.md](competition/AGENT_CARD.md) |
 | Evidence | [competition/TECHNICAL_EVIDENCE.md](competition/TECHNICAL_EVIDENCE.md) · raw results [evidence/](evidence/) · tests [docs/VERIFICATION_REPORT.md](docs/VERIFICATION_REPORT.md) |
 | Safety and oversight | [docs/SECURITY_MODEL.md](docs/SECURITY_MODEL.md) · [docs/LIMITATIONS.md](docs/LIMITATIONS.md) |

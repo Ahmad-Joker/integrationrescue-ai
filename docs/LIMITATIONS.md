@@ -42,6 +42,8 @@ Treat the rates as indicative, not as statistically robust reliability figures.
   single instance.
 
 ## Operations
-- No deployment exists yet. State is ephemeral: a restart wipes the fictional incidents and re-seeds the examples.
+- The public demo runs on Render's free plan: it sleeps when idle (slow first load) and state is ephemeral, so a
+  restart or wake-up wipes the fictional incidents and re-seeds the examples. One shared Gemini free-tier key
+  backs it (15 live incidents per day).
 - No monitoring or alerting beyond the platform health check and the per-incident audit timeline.
 - Windows is the development platform. Linux is exercised in CI and in the container.

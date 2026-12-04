@@ -1,7 +1,7 @@
 # Project status (updated 2026-11-18)
 
 **Phase:** competition prototype, submission preparation. Core loop complete. Public demo mode and container are
-ready but not deployed. Business validation has not started.
+deployed on Render's free plan at https://integrationrescue-demo.onrender.com (verified 2026-12-05). Business validation has not started.
 
 ## Verified on 2026-11-18 (details: [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md))
 - Backend: full pytest suite passes on Windows (Python 3.13) and on Linux inside the container image (Python 3.12),
@@ -29,8 +29,10 @@ Code repair is not established (0/5 scored). Baseline: 18/22. 0 false success cl
 runs. See [competition/TECHNICAL_EVIDENCE.md](../competition/TECHNICAL_EVIDENCE.md).
 
 ## Known gaps
-See [LIMITATIONS.md](LIMITATIONS.md): no deployment, no customer validation, no coding-agent comparison run,
+See [LIMITATIONS.md](LIMITATIONS.md): no customer validation, no coding-agent comparison run,
 unreliable live code repair, no per-run OS isolation, 3 of 8 families missing, no vision analysis.
 
 ## Deployment
-None. Deployment-ready: [DEPLOYMENT.md](DEPLOYMENT.md). Needs a founder-owned hosting account.
+Public judge demo: <https://integrationrescue-demo.onrender.com> (Render free plan, sleeps when idle). Verified 2026-12-05: deterministic 15/15
+and live Gemini 15/15 (`inc_5a6fd67bb1`, 13 model calls, VERIFIED). Details: [DEPLOYMENT.md](DEPLOYMENT.md),
+[JUDGE_ACCESS.md](JUDGE_ACCESS.md), [evidence/live](../evidence/live/README.md).

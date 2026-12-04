@@ -1,14 +1,15 @@
 # Judge access
 
-> **Public URL: not yet deployed.** The founder fills this in after deployment and a passing
-> `scripts/verify_deployment.py` run ([USER_ACTIONS.md](../competition/USER_ACTIONS.md) A4–A5).
+> **Public URL: <https://integrationrescue-demo.onrender.com>** — deployed 2026-12-05 and verified the same day: `scripts/verify_deployment.py`
+> passed 15/15 with the deterministic baseline and 15/15 with live Gemini against this URL
+> ([evidence](../evidence/live/README.md#public-deployment-2026-12-05-render-free-plan)).
 
 | | |
 |---|---|
-| URL | [PLACEHOLDER: public demo URL] (only after `verify_deployment.py` passes against it) |
+| URL | <https://integrationrescue-demo.onrender.com> |
 | Access code | sent privately with the submission (never in this public repository) |
 | Data | every customer, payment, webhook and log is simulated and fictional |
-| Availability | [PLACEHOLDER: host and plan]. On the free Render plan the service sleeps when idle, so the first load can take about a minute |
+| Availability | Render, free plan. The service spins down when idle, so the first request can take a minute or more while it wakes; reload once if the page is slow. A restart (including wake-up) resets the fictional data and re-seeds the two examples, so incidents created earlier may be gone |
 | Contact if it is down | [PLACEHOLDER: founder email] |
 
 ## Five-minute tour
@@ -28,7 +29,8 @@
 8. **Evaluation lab**: all recorded evaluation runs, with live Gemini and the baseline shown separately.
 
 ## Limits you may hit
-- 15 live-model incidents per day across all judges. After that the baseline still works and says so.
+- 15 live-model incidents per day across all judges (the counter resets at midnight UTC; `/api/health` shows
+  `live_incidents_remaining_today`). After that the baseline still works and says so.
 - 3 investigations at once, and 30 actions per minute per visitor.
 - If Google's free tier is overloaded, the incident shows **MODEL UNAVAILABLE**. That is an infrastructure failure,
   never a claimed fix. Retry later or use the baseline.
@@ -36,3 +38,21 @@
 
 ## Running it yourself instead
 See [DEPLOYMENT.md](DEPLOYMENT.md): `docker run`, or `scripts/serve_demo.py` with your own `GEMINI_API_KEY`.
+
+## Founder: keeping it healthy
+- The access code is `IR_ACCESS_TOKEN` in Render (service `integrationrescue-demo` → Environment) and in your
+  local gitignored `.env.render`. Give it to judges only through the submission portal. Never share
+  `IR_ADMIN_TOKEN`.
+- To rotate a code: change it in Render → Environment (the service restarts), update `.env.render`, re-run the
+  check below.
+- After any redeploy, and weekly until the championship ends (PowerShell):
+
+```powershell
+Get-Content .env.render | Where-Object { $_ -match '^IR_ACCESS_TOKEN=' } | ForEach-Object { $env:IR_ACCESS_TOKEN = $_.Split('=', 2)[1] }
+```
+
+```powershell
+.\.venv\Scripts\python scripts\verify_deployment.py --url https://integrationrescue-demo.onrender.com
+```
+
+  Add `--provider gemini` occasionally to confirm the live model (uses one of the 15 daily live incidents).

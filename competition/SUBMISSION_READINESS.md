@@ -18,15 +18,15 @@ and container jobs all successful.
 |---|---|---|
 | **Technical prototype** | **95%** | working agent, live Gemini evidence, safety controls, 119 backend tests, browser tests, container verified; gaps: no per-run OS isolation, code repair unreliable (0/5) |
 | **Submission package (written and generated materials)** | **90%** | Agent Card, BMC, scripts timed, deck rendered and QA'd, validation kit, deployment handoff; missing only founder assets (email, photo, video links, URL) |
-| **Founder-only completion** | **10%** | done: commits pushed with green CI. Not done: deployment, both recordings, contact email, interviews, portal submission |
+| **Founder-only completion** | **30%** | done: commits pushed with green CI; public deployment verified (2026-12-05). Not done: both recordings, contact email, interviews, portal submission |
 
-**The complete submission is not ready.** It is blocked by deployment (needs Ahmad's Render login and secrets), the two
-videos (need Ahmad's face and voice), the founder contact details, and real interviews.
+**The complete submission is not ready.** It is blocked by the two videos (need Ahmad's face and voice), the founder
+contact details, and real interviews. The public demo is live at https://integrationrescue-demo.onrender.com.
 
 ## Requirements checklist
 | # | Requirement | Status | Supporting file / test | Done this session | Remaining action | Verified? |
 |---|---|---|---|---|---|---|
-| 1 | Working, judge-testable prototype | **PARTIAL** (local and container; no public URL) | `scripts/verify_deployment.py` 15/15 on the container (preflight); `docs/JUDGE_ACCESS.md` | preflight script; screenshot run on the judge demo | deploy + verify (USER_ACTIONS A4–A5) | verified locally |
+| 1 | Working, judge-testable prototype | **PASS**: https://integrationrescue-demo.onrender.com | `scripts/verify_deployment.py` 15/15 on the container (preflight); `docs/JUDGE_ACCESS.md` | preflight script; screenshot run on the judge demo | — | verified 2026-12-05: deterministic 15/15, live Gemini 15/15 on the public URL |
 | 2 | Meaningful agent workflow with a verified result | **PASS** | `evidence/live/README.md`: two live Gemini runs (`inc_7ddeca473e`, `inc_2376f4f829`), both VERIFIED | second live run captured as screenshots | — | verified |
 | 3 | Testing, limitations, reliability, oversight | **PASS** | `docs/VERIFICATION_REPORT.md`, `TECHNICAL_EVIDENCE.md`, `docs/LIMITATIONS.md`, `docs/SECURITY_MODEL.md` | final verification re-run | CI on the new commit | verified locally |
 | 4 | Pitch deck, 12–15 slides | **PARTIAL**: final-design candidate awaiting founder assets | `IntegrationRescue_Competition_Deck.pptx` (15 slides, real screenshots), `PITCH_DECK.md`, `deck_data.json`, `DECK_QA.md`, `deck_preview/` | rebuilt with screenshots and diagrams; every slide rendered and inspected | email, photo, video link, URL/QR (A7) | renders inspected |
@@ -35,7 +35,7 @@ videos (need Ahmad's face and voice), the founder contact details, and real inte
 | 7 | Business Model Canvas | **PASS** (hypotheses labelled) | `BUSINESS_MODEL_CANVAS.md` | founder location corrected | export to PDF if the portal needs it | proposed (unvalidated) |
 | 8 | Agent Card | **PASS** except the contact email | `AGENT_CARD.md` | owner line: Ahmad Essam Abdelaziz, AAST, Egypt | email (A3) | verified against code |
 | 9 | English materials | **PASS** | all docs | — | — | verified |
-| 10 | Judge access through the championship | **USER ACTION** | `render.yaml`, `Dockerfile`, `scripts/deploy_preflight.ps1`, `docs/DEPLOYMENT.md`, USER_ACTIONS "Deployment, step by step" | preflight + exact handoff | deploy, verify, maintain (A4, A5, A10) | not deployed |
+| 10 | Judge access through the championship | **USER ACTION** | `render.yaml`, `Dockerfile`, `scripts/deploy_preflight.ps1`, `docs/DEPLOYMENT.md`, USER_ACTIONS "Deployment, step by step" | preflight + exact handoff | maintain (A10) | deployed and verified 2026-12-05 (Render free plan) |
 | 11 | Real value and problem validation (20%) | **MISSING**: kit ready, no evidence | `PROBLEM_VALIDATION_PLAN.md`, `INTERVIEW_TARGET_PROFILE.md`, `INTERVIEW_OUTREACH_MESSAGES.md`, `CUSTOMER_INTERVIEW_SCRIPT.md`, `INTERVIEW_TRACKER_TEMPLATE.csv`, `VALIDATION_SUMMARY_TEMPLATE.md` | target profile, 7 message templates, tracker, summary template | interviews (B1) | 0 interviews |
 | 12 | Technical execution and reliability (20%) | **PASS** with a known gap | TECHNICAL_EVIDENCE, VERIFICATION_REPORT, CI | — | more live code-repair runs (optional) | verified |
 | 13 | Trust, safety, oversight (15%) | **PASS** | SECURITY_MODEL; demo-mode, provider-failure, child-limit, adversarial tests | — | per-run OS isolation (documented gap) | verified |

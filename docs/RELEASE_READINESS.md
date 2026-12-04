@@ -11,7 +11,7 @@
 | 12 | Indeterminate handled | ✅ |
 | 13 | Security boundaries enforced | ✅ incl. public-demo controls; gaps in SECURITY_MODEL |
 | 14–17 | Unit / integration / browser / adversarial tests pass | ✅ 2026-11-18 (VERIFICATION_REPORT) |
-| 18 | Complete demo succeeds | ✅ live Gemini and baseline, local; ❌ no public URL |
+| 18 | Complete demo succeeds | ✅ live Gemini and baseline, local and on the public URL (2026-12-05, 15/15 each) |
 | 19 | Metrics from actual runs | ✅ committed in `evidence/` |
 | 20 | Documentation accurate | ✅ as of 2026-11-18 |
 | 21 | Repo clean and reproducible | ✅ `f275ca1` pushed |
@@ -20,7 +20,7 @@
 | 24 | Live vs baseline clearly labelled | ✅ UI, reports, evals, docs |
 | 25 | Competition materials | 🟡 written and timed; deck is a final-design candidate (founder assets missing); recordings and validation evidence are founder actions |
 | 26 | Limitations documented | ✅ `docs/LIMITATIONS.md` |
-| 27 | Deployable container | ✅ built and verified locally; ❌ not deployed |
+| 27 | Deployable container | ✅ deployed on Render free plan; verified 2026-12-05 |
 
 Not production-ready: needs per-run OS isolation, real connectors, user identity, monitoring, and a larger live
 reliability evaluation.

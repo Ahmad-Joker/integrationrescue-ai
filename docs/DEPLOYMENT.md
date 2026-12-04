@@ -1,8 +1,9 @@
 # Deployment (competition demo)
 
-**Status: deployment-ready, not deployed.** No public URL exists yet. The container image was built and verified
-locally on 2026-11-18 (see [VERIFICATION_REPORT.md](VERIFICATION_REPORT.md)). Deploying needs a hosting account,
-which only the founder can create ([competition/USER_ACTIONS.md](../competition/USER_ACTIONS.md) A4–A5).
+**Status: deployed** at <https://integrationrescue-demo.onrender.com> (Render Blueprint `integrationrescue-demo`, Docker, free plan) on
+2026-12-05 from commit `f4b2d01`. `scripts/verify_deployment.py` passed 15/15 against it in deterministic and
+live-Gemini modes ([evidence/live/README.md](../evidence/live/README.md)). `autoDeploy` is off: redeploy deliberately from the Render
+dashboard (Manual Deploy) after CI is green, then re-run both checks.
 
 ## Shape
 One container (`Dockerfile`) runs FastAPI, the simulated services and the built dashboard on one port. State is

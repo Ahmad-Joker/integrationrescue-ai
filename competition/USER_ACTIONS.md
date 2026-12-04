@@ -12,8 +12,8 @@ Never paste an API key, access code or admin code into a chat, an issue, a commi
 | A1 | ~~Push the November commits~~ | | done 2026-11-18: `a3ffbcd`, CI run 44201542793 green (backend, frontend, container) | | | |
 | A2 | ~~Approve and push the deck, pitch and validation commits~~ | | done 2026-11-19: `f275ca1`, CI run 44259070565 green (backend, frontend, container) | | | |
 | A3 | **Choose a public contact email** | the Agent Card, deck and judge page need one; it must not be invented | pick the address → replace `[PLACEHOLDER: founder email]` (see PLACEHOLDER_REGISTER #1) | updated files, deck rebuilt | 10 min | — |
-| A4 | **Deploy on Render (free plan)** | judges need a URL | see "Deployment, step by step" below | service URL | 30–45 min | A2 |
-| A5 | **Verify the public URL** | never claim a deployment that wasn't tested | post-deployment commands below; both must print `15/15 checks passed` | outputs pasted into `docs/JUDGE_ACCESS.md` with the date | 15 min | A4 |
+| A4 | ~~Deploy on Render (free plan)~~ | | done 2026-12-05: https://integrationrescue-demo.onrender.com (Blueprint `integrationrescue-demo`). Secrets are in Render and in your gitignored `.env.render` | | | |
+| A5 | ~~Verify the public URL~~ | | done 2026-12-05: deterministic 15/15, live Gemini 15/15 (logs in `evidence/live/`) | | | |
 | A6 | **Record the 2-minute live demo** | required item | `./scripts/dev.ps1 record`, then follow `DEMO_RECORDING_CHECKLIST.md` and `LIVE_DEMO_CHECKLIST.md`; keep the raw file | unlisted video link | 2–3 h | A2 (A5 if recording on the deployed URL) |
 | A7 | **Finish the deck assets** | required item; the deck is a final-design candidate awaiting founder assets | add photo, email, video link and date (and, after A5, URL and QR) in `deck_data.json` → `python scripts/build_deck.py` → `powershell -File scripts/render_deck.ps1` → check slides 1, 7, 15 | final .pptx (+ PDF export if needed) | 1 h | A3, A6 |
 | A8 | **Record the 6-minute pitch, face visible** | required item | `PITCH_SCRIPT_6_MIN.md`, `PITCH_TIMING.md`, `PITCH_RECORDING_CHECKLIST.md`; demo at 0:00–2:00; target 5:40–5:55 | unlisted video link | 3–4 h | A6, A7 |

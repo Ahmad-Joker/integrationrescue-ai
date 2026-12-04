@@ -32,7 +32,7 @@ submission portal opens 4 December 2026; deadline 4 January 2027. Internal readi
 | 15 | 8 incident families | 5 of 8 |
 | 16 | Multimodal (screenshots, browser, video) | not started |
 | 17 | Live vs replay vs fault-injection modes, clearly labelled | done (live Gemini, baseline, fault injection) |
-| 18 | Public judge demo (access control, limits, reset, container) | done locally; not deployed |
+| 18 | Public judge demo (access control, limits, reset, container) | done; deployed on Render free plan 2026-12-05 |
 
 ## Non-goals for the prototype
 Real SaaS connectors, multi-tenant auth, production deployment, auto-promotion without human approval.

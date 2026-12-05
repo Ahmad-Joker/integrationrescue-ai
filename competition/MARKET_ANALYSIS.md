@@ -4,6 +4,18 @@
 a sizing *method* with placeholders. Fill a placeholder only with a figure whose source, publication date and URL
 are written next to it, and mark it "external, not our data".
 
+## External figures (external, not our data; checked 2026-12-05)
+| Figure | Value | Source | How checked |
+|---|---|---|---|
+| Worldwide end-user spending on SaaS ("cloud application services"), 2025 forecast | **US$299.1 billion** (2024: $250.8 billion) | Gartner press release, 19 Nov 2024: https://www.gartner.com/en/newsroom/press-releases/2024-11-19-gartner-forecasts-worldwide-public-cloud-end-user-spending-to-total-723-billion-dollars-in-2025 | read on the page (table, "Cloud Application Services (SaaS) 299,071" US$ millions) |
+| Companies using Stripe Billing | **more than 300,000**, managing nearly 200 million active subscriptions (2024 annual letter); Stripe's Billing page now says 350,000+ | Stripe newsroom on the 2024 annual letter: https://stripe.com/newsroom/news/stripe-2024-update · https://stripe.com/billing | search results restricted to stripe.com; the page itself was not opened (declined), so re-check before quoting |
+| Businesses using Chargebee | **6,500+** (company claim) | https://www.chargebee.com/ | search results restricted to chargebee.com; page not opened |
+| Number of SaaS companies worldwide | estimates range from about 17,000 to about 200,000 depending on definition | secondary statistics sites (e.g. Exploding Topics, SEO.ai) | **not used**: too inconsistent |
+
+These describe the context (how much is spent on SaaS; how many companies run subscription billing on two major
+platforms). They are not IntegrationRescue's revenue potential, which depends on incident frequency and price, both
+still unvalidated.
+
 ## The problem space
 Every SaaS company that sells subscriptions connects a billing system to its product: who paid determines who gets
 access. The same pattern repeats for CRM sync, provisioning, usage metering and partner integrations. These

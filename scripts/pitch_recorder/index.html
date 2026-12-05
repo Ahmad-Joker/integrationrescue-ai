@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IntegrationRescue · pitch recorder</title>
+<style>
+  :root { --ink:#101820; --graph:#202830; --paper:#F7F7F2; --red:#E84B4B; --green:#20B981; --cobalt:#4F5DFA; --mute:#8a97a6; }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; overflow:hidden; display:flex; flex-direction:column; background:var(--ink); color:var(--paper);
+         font:16px "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:18px; padding:10px 18px; background:var(--graph); }
+  header b { font-weight:600; letter-spacing:.02em; }
+  #timer { font:600 26px "Bahnschrift SemiBold Condensed","Bahnschrift",monospace; margin-left:auto; }
+  #timer.warn { color:#f5b544; } #timer.over { color:var(--red); }
+  #limit { color:var(--mute); font-size:14px; }
+  main { flex:1; display:flex; min-height:0; }
+  #side { width:clamp(280px, 30vw, 420px); overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; border-right:1px solid #2b3540; }
+  video { width:100%; max-height:46vh; aspect-ratio:3/4; object-fit:cover; background:#000; border-radius:10px; }
+  #cam { transform:scaleX(-1); }
+  select, button { font:inherit; color:var(--paper); background:#26303b; border:1px solid #3a4652; border-radius:8px;
+                   padding:8px 10px; }
+  button { cursor:pointer; font-weight:600; }
+  button:disabled { opacity:.45; cursor:default; }
+  #rec { background:var(--red); border-color:var(--red); font-size:18px; padding:12px; }
+  #rec.stop { background:#fff; color:var(--ink); border-color:#fff; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; }
+  #meter { height:8px; background:#26303b; border-radius:4px; overflow:hidden; }
+  #meter i { display:block; height:100%; width:0; background:var(--green); transition:width .08s; }
+  #msg { font-size:14px; color:var(--mute); line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #msg b { color:var(--paper); }
+  #prompter { flex:1; position:relative; overflow:hidden; }
+  #track { position:absolute; left:0; right:0; padding:0 7%; transition:transform .25s linear; }
+  #line { position:absolute; left:0; right:0; top:22%; height:0; border-top:2px dashed rgba(79,93,250,.55);
+          pointer-events:none; }
+  .seg { margin:0 0 1.2em; }
+  .seg small { display:block; font:600 13px "Bahnschrift SemiBold", sans-serif; letter-spacing:.14em; color:var(--mute);
+               margin-bottom:.35em; }
+  .s { font-size:var(--fs,40px); line-height:1.35; color:#5d6a78; transition:color .2s; }
+  .s.now { color:var(--paper); } .s.done { color:#3c4855; }
+  #count { position:absolute; inset:0; display:none; place-items:center; font:700 160px "Segoe UI Black", sans-serif;
+           color:var(--paper); background:rgba(16,24,32,.6); }
+  kbd { background:#26303b; border:1px solid #3a4652; border-radius:4px; padding:0 5px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <b>IntegrationRescue · pitch recorder</b>
+  <span style="color:var(--mute);font-size:14px">One take. Just speak; slides are added automatically afterwards.</span>
+  <span id="timer">0:00</span><span id="limit">talk max 4:08 (demo 1:52 + talk ≤ 6:00)</span>
+</header>
+<main>
+  <section id="side">
+    <video id="cam" autoplay muted playsinline></video>
+    <div class="row"><select id="vsel" title="Camera"></select></div>
+    <div class="row"><select id="asel" title="Microphone"></select></div>
+    <div id="meter" title="Microphone level"><i></i></div>
+    <button id="rec" disabled>● Record</button>
+    <div class="row">
+      <button id="slower" title="Slower (↓)">− speed</button><span id="wpm" style="text-align:center">140 wpm</span>
+      <button id="faster" title="Faster (↑)">+ speed</button>
+    </div>
+    <div class="row"><button id="smaller">A−</button><button id="bigger">A+</button><button id="pause">Resume</button></div>
+    <div id="msg">Allow camera and microphone when the browser asks.
+<kbd>Space</kbd> pause/resume scrolling · <kbd>←</kbd>/<kbd>→</kbd> back/forward one sentence · <kbd>↑</kbd>/<kbd>↓</kbd> speed.
+Keep the camera at eye level and read from the top of the text, close to the camera.</div>
+    <video id="playback" controls style="display:none;aspect-ratio:16/9"></video>
+  </section>
+  <section id="prompter"><div id="track"></div><div id="line"></div><div id="count"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const MAX_TALK = 248, WARN = 235;
+let stream, recorder, chunks = [], recStart = 0, tick, wpm = 140, paused = true, wordClock = 0, lastT = 0;
+let sentences = [];  // {el, words, startWord}
+
+async function loadScript() {
+  const segs = await (await fetch("/script")).json();
+  let w = 0;
+  for (const seg of segs) {
+    const div = document.createElement("div"); div.className = "seg";
+    div.innerHTML = `<small>SLIDE ${seg.slide} · don't advance anything</small>`;
+    for (const text of seg.sentences) {
+      const span = document.createElement("div"); span.className = "s"; span.textContent = text;
+      div.appendChild(span);
+      const n = text.split(/\s+/).length;
+      sentences.push({ el: span, words: n, startWord: w }); w += n;
+    }
+    $("track").appendChild(div);
+  }
+  const end = document.createElement("div"); end.className = "seg";
+  end.innerHTML = `<small>END · pause one second, then press Stop</small>`; $("track").appendChild(end);
+  render();
+}
+
+function render() {
+  // Position the track so the sentence being spoken sits on the reading line.
+  let i = sentences.findIndex((s) => wordClock < s.startWord + s.words);
+  if (i < 0) i = sentences.length - 1;
+  const s = sentences[i], frac = Math.min(1, Math.max(0, (wordClock - s.startWord) / s.words));
+  const top = s.el.offsetTop + frac * s.el.offsetHeight;
+  const line = $("prompter").clientHeight * 0.22;
+  $("track").style.transform = `translateY(${line - top}px)`;
+  sentences.forEach((x, k) => x.el.className = "s" + (k === i ? " now" : k < i ? " done" : ""));
+}
+
+function loop(t) {
+  if (!paused && lastT) wordClock += (t - lastT) / 1000 * wpm / 60;
+  lastT = t; render(); requestAnimationFrame(loop);
+}
+
+async function devices() {
+  const all = await navigator.mediaDevices.enumerateDevices();
+  for (const [sel, kind] of [[$("vsel"), "videoinput"], [$("asel"), "audioinput"]]) {
+    const keep = sel.value; sel.innerHTML = "";
+    for (const d of all.filter((d) => d.kind === kind)) sel.add(new Option(d.label || kind, d.deviceId));
+    if (keep) sel.value = keep;
+  }
+}
+
+async function openMedia() {
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  const v = $("vsel").value, a = $("asel").value;
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { deviceId: v ? { exact: v } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+    audio: { deviceId: a ? { exact: a } : undefined, echoCancellation: false, noiseSuppression: true, autoGainControl: true },
+  });
+  $("cam").srcObject = stream; $("rec").disabled = false; meter();
+}
+
+function meter() {
+  const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024;
+  ctx.createMediaStreamSource(stream).connect(an);
+  const buf = new Float32Array(an.fftSize);
+  (function draw() {
+    an.getFloatTimeDomainData(buf);
+    const rms = Math.sqrt(buf.reduce((s, x) => s + x * x, 0) / buf.length);
+    $("meter").firstChild.style.width = Math.min(100, rms * 400) + "%";
+    requestAnimationFrame(draw);
+  })();
+}
+
+function fmt(s) { s = Math.floor(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+
+async function countdown() {
+  $("count").style.display = "grid";
+  for (const n of [3, 2, 1]) { $("count").textContent = n; await new Promise((r) => setTimeout(r, 1000)); }
+  $("count").style.display = "none";
+}
+
+async function start() {
+  $("rec").disabled = true; wordClock = 0; paused = true; render();
+  const type = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((t) => MediaRecorder.isTypeSupported(t));
+  recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 160_000 });
+  chunks = []; recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  recorder.onstop = upload;
+  recorder.start(1000);           // one second of pre-roll is trimmed automatically
+  await countdown();
+  recStart = performance.now(); paused = false; $("pause").textContent = "Pause";
+  $("rec").textContent = "■ Stop"; $("rec").className = "stop"; $("rec").disabled = false;
+  tick = setInterval(() => {
+    const s = (performance.now() - recStart) / 1000;
+    $("timer").textContent = fmt(s);
+    $("timer").className = s > MAX_TALK ? "over" : s > WARN ? "warn" : "";
+  }, 250);
+}
+
+function stop() { clearInterval(tick); paused = true; $("pause").textContent = "Resume"; recorder.stop(); $("rec").disabled = true; }
+
+async function upload() {
+  const blob = new Blob(chunks, { type: recorder.mimeType });
+  $("playback").src = URL.createObjectURL(blob); $("playback").style.display = "block";
+  $("msg").innerHTML = "Saving the take…";
+  const r = await fetch("/upload", { method: "POST", body: blob, headers: { "Content-Type": "video/webm" } });
+  const j = await r.json();
+  if (!r.ok) { $("msg").textContent = "Could not save: " + (j.error || r.status); return; }
+  $("msg").innerHTML = `<b>Take saved</b>\n${j.take}`;
+  poll();
+}
+
+async function poll() {
+  const s = await (await fetch("/status")).json();
+  if (s.step === "done") {
+    $("msg").innerHTML = `<b>Pitch built</b>\n${s.pitch}\n\nSlide timings: ${s.timings}\nTell Claude "recorded" to review it, or record again.`;
+  } else if (s.step === "failed") {
+    $("msg").innerHTML = `<b>Build failed</b>\n${s.error}\n\n${(s.log || []).join("\n").slice(-600)}`;
+  } else { $("msg").innerHTML = `<b>Take saved</b>\n${s.take}\n\nBuilding: ${s.step}…`; setTimeout(poll, 1500); }
+  $("rec").textContent = "● Record again"; $("rec").className = ""; $("rec").disabled = false;
+}
+
+$("rec").onclick = () => (recorder && recorder.state === "recording" ? stop() : start());
+$("vsel").onchange = $("asel").onchange = openMedia;
+const setWpm = (d) => { wpm = Math.max(90, Math.min(200, wpm + d)); $("wpm").textContent = `${wpm} wpm`; };
+$("slower").onclick = () => setWpm(-10); $("faster").onclick = () => setWpm(10);
+let fs = 40; const setFs = (d) => { fs = Math.max(24, Math.min(72, fs + d)); document.body.style.setProperty("--fs", fs + "px"); };
+$("smaller").onclick = () => setFs(-4); $("bigger").onclick = () => setFs(4);
+$("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Resume" : "Pause"; };
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT") return;
+  const i = Math.max(0, sentences.findIndex((s) => wordClock < s.startWord + s.words));
+  if (e.code === "Space") { e.preventDefault(); $("pause").click(); }
+  else if (e.code === "ArrowLeft") wordClock = sentences[Math.max(0, i - 1)].startWord;
+  else if (e.code === "ArrowRight") wordClock = sentences[Math.min(sentences.length - 1, i + 1)].startWord;
+  else if (e.code === "ArrowUp") { e.preventDefault(); setWpm(10); }
+  else if (e.code === "ArrowDown") { e.preventDefault(); setWpm(-10); }
+});
+
+(async () => {
+  await loadScript(); requestAnimationFrame(loop);
+  try { await openMedia(); await devices(); navigator.mediaDevices.ondevicechange = devices; }
+  catch (e) { $("msg").textContent = "Camera or microphone blocked: " + e.message + "\nAllow access in the browser's address bar, then reload."; }
+})();
+</script>
+</body>
+</html>

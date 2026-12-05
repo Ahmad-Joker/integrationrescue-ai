@@ -32,3 +32,6 @@ Thumbs.db
 
 # Demo video takes (raw footage and cuts are large; keep them out of git)
 competition/video/
+
+# Final submission folder (copies of approved videos and exports; rebuild with scripts/build_submission_folder.py)
+competition/submission_final/

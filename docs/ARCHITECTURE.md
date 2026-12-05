@@ -5,17 +5,17 @@
             │ dashboard · submit · investigation · repair · verify · eval │
             └───────────────────────────┬─────────────────────────────────┘
                                         │ /api
-┌───────────────────────────────────────▼──────────────────────────────────────────┐
-│ FastAPI product API (api.py)                                                     │
-│   IncidentService ── _Run state machine (agent/orchestrator.py) ── Store (SQLite) │
-│        │  decides: Provider ──► Gemini|ClaudeProvider (live) | Heuristic (det.)  │
-│        │  enforces: tools.execute (typed, phase-gated, redacted, budgeted)        │
+┌───────────────────────────────────────▼────────────────────────────────────────────┐
+│ FastAPI product API (api.py)                                                       │
+│   IncidentService ── _Run state machine (agent/orchestrator.py) ── Store (SQLite)  │
+│        │  decides: Provider ──► Gemini|ClaudeProvider (live) | Heuristic (det.)    │
+│        │  enforces: tools.execute (typed, phase-gated, redacted, budgeted)         │
 │        │            security.policy (paths, patch review)                          │
 │        │            sandbox (copy repo, apply edits, pytest, replay)               │
 │        │            verification.verify (read-only, independent)                   │
 │        ▼                                                                           │
-│ Simulator API (/sim/worlds/{id}/...) — GET-only for the agent                     │
-└───────────────────────────────────────┬──────────────────────────────────────────┘
+│ Simulator API (/sim/worlds/{id}/...) — GET-only for the agent                      │
+└───────────────────────────────────────┬────────────────────────────────────────────┘
                                         │
       per-incident run dir var/runs/<id>/: world.db · repo/ · repro/ · sandbox/attempt_n/ · report.md
 ```

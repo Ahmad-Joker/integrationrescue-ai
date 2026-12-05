@@ -17,6 +17,8 @@
   ./scripts/dev.ps1 demo-cut <take folder> [--voice narration.m4a]   # cut the take onto the 2-minute script
   ./scripts/dev.ps1 pitch-deck  # teleprompter deck for recording the pitch (competition slides, narration as notes)
   ./scripts/dev.ps1 pitch-cut --demo <final.mp4> --talk <recording.mp4>   # join demo + presentation, max 6:00
+  ./scripts/dev.ps1 pitch-record   # one-take camera + teleprompter; builds the whole pitch from your take
+  ./scripts/dev.ps1 pitch-preview  # SYNTHETIC-VOICE preview joined to the demo, for timing review only
 #>
 param([Parameter(Position = 0)][string]$Command = "help",
       [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
@@ -62,6 +64,16 @@ switch ($Command) {
   "demo-cut" { & $Py "$Root\scripts\build_demo_video.py" @Rest }
   "pitch-deck" { python "$Root\scripts\build_pitch_recording_deck.py" }  # python-pptx is in the system Python
   "pitch-cut" { & $Py "$Root\scripts\build_pitch_video.py" @Rest }
+  "pitch-record" { & $Py "$Root\scripts\pitch_recorder.py" @Rest }
+  "pitch-preview" {
+    $demo = "$Root\competition\video\take_2026-12-05T00-49-52\final.mp4"
+    $line = & $Py "$Root\scripts\build_pitch_presentation.py" synthetic @Rest | Select-String "^talk:"
+    $dir = Split-Path -Parent ($line.Line -replace '^talk:\s+(.+?)\s+\(.*$', '$1')
+    & $Py "$Root\scripts\build_pitch_video.py" --demo $demo --talk "$dir\talk.mp4" --talk-srt "$dir\talk_captions.srt" --out "$dir\joined"
+    Rename-Item "$dir\joined\pitch_final.mp4" "PREVIEW_SYNTHETIC_VOICE_pitch.mp4"
+    Rename-Item "$dir\joined\pitch_captions.srt" "PREVIEW_SYNTHETIC_VOICE_pitch.srt"
+    Write-Host "Preview (synthetic voice, not for submission): $dir\joined\PREVIEW_SYNTHETIC_VOICE_pitch.mp4"
+  }
   "reset" {
     $var = Join-Path $Root "var"
     if (Test-Path $var) { Remove-Item -Recurse -Force $var; Write-Host "Removed $var (synthetic data only)" }

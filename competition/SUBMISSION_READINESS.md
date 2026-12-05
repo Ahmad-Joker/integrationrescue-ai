@@ -31,10 +31,12 @@ and container jobs all successful.
 |---|---|---|
 | **Technical prototype** | **95%** | working agent, live Gemini evidence, safety controls, 119 backend tests, browser tests, container verified; gaps: no per-run OS isolation, code repair unreliable (0/5) |
 | **Submission package (written and generated materials)** | **92%** | Agent Card, BMC, scripts timed, deck rendered and QA'd (URL filled), validation kit, verified deployment, demo-video recorder and editor tested, competition summary (`COMPETITION_SUMMARY.md`); missing only founder assets (email, photo, QR image, video links) |
-| **Founder-only completion** | **30%** | done: commits pushed with green CI; public deployment verified (2026-12-05). Demo video cut with the founder's voice-over (local, awaiting approval). Not done: demo upload, pitch recording, contact email, interviews, portal submission |
+| **Founder-only completion** | **75%** | done: public deployment verified; V2 deck, 1:52 demo and 5:44 pitch approved (2026-12-05). Not done: portal check (login), uploads, commit/push of current work, submission; optional: contact email, interviews |
 
-**The complete submission is not ready.** It is blocked by the two videos (need Ahmad's face and voice), the founder
-contact details, and real interviews. The public demo is live at https://integrationrescue-demo.onrender.com.
+**Status 2026-12-05:** deck, both videos, Business Model Canvas, Agent Card and judge access are ready and approved
+(`competition/submission_final/`, entry list in `SUBMISSION_PACKAGE.md`). What remains: reading the portal rules
+(login), upload approval, a commit and push so the public repository is current, and the final submission. Real
+interviews remain the biggest scoring gap but are not a submission requirement.
 
 ## Requirements checklist
 | # | Requirement | Status | Supporting file / test | Done this session | Remaining action | Verified? |
@@ -42,9 +44,9 @@ contact details, and real interviews. The public demo is live at https://integra
 | 1 | Working, judge-testable prototype | **PASS**: https://integrationrescue-demo.onrender.com | `scripts/verify_deployment.py` 15/15 on the container (preflight); `docs/JUDGE_ACCESS.md` | preflight script; screenshot run on the judge demo | — | verified 2026-12-05: deterministic 15/15, live Gemini 15/15 on the public URL |
 | 2 | Meaningful agent workflow with a verified result | **PASS** | `evidence/live/README.md`: two live Gemini runs (`inc_7ddeca473e`, `inc_2376f4f829`), both VERIFIED | second live run captured as screenshots | — | verified |
 | 3 | Testing, limitations, reliability, oversight | **PASS** | `docs/VERIFICATION_REPORT.md`, `TECHNICAL_EVIDENCE.md`, `docs/LIMITATIONS.md`, `docs/SECURITY_MODEL.md` | final verification re-run | CI on the new commit | verified locally |
-| 4 | Pitch deck, 12–15 slides | **PARTIAL**: final-design candidate awaiting founder assets | `IntegrationRescue_Competition_Deck.pptx` (15 slides, real screenshots), `PITCH_DECK.md`, `deck_data.json`, `DECK_QA.md`, `deck_preview/` | rebuilt with screenshots and diagrams; every slide rendered and inspected | email, photo, video link and date, QR image (A7); URL filled 2026-12-05 | renders inspected (slide 15 re-rendered 2026-12-05) |
-| 5 | 2-minute real-agent demo | **USER ACTION** (screen part automated) | `DEMO_SCRIPT_2_MIN.md` (236 words ≈ 1:41 at 140 wpm), `DEMO_RECORDING_CHECKLIST.md` Route A: `./scripts/dev.ps1 demo-video` + `demo-cut` | recorder and editor built and tested on the public URL: three live-Gemini rehearsal takes, cut to 1:52 with honest captions (stamped REHEARSAL) | watch `competition/video/take_2026-12-05T00-49-52/final.mp4` and approve it, then upload unlisted with `narration_final.srt` as captions (A6) | **final cut produced locally 2026-12-05** (1:52, live Gemini `inc_c2128855e6`, manual approval, VERIFIED, founder voice-over synced); not uploaded |
-| 6 | 6-minute pitch with the demo, face visible | **USER ACTION** (everything but the recording prepared) | `PITCH_SCRIPT_6_MIN.md` (523 words: 1:52 demo + 3:44 = 5:36 at 140 wpm; required-topic coverage table), `PITCH_TIMING.md`, `PITCH_RECORDING_CHECKLIST.md`, `IntegrationRescue_Pitch_Recording.pptx` (`./scripts/dev.ps1 pitch-deck`), `./scripts/dev.ps1 pitch-cut` | teleprompter deck (slides pixel-identical to the competition deck, narration in the notes); assembler tested on synthetic recordings (joins, loudness match, refuses > 6:00); script retimed after the finished 1:52 demo, slide 4 line now names AI SRE tools as on the slide | fill deck assets (A7), then record in PowerPoint Record and run `pitch-cut` (A8) | tools tested; video not recorded |
+| 4 | Pitch deck | **PASS** (approved by Ahmad 2026-12-05) | `IntegrationRescue_Championship_V2.pptx` + `.pdf` (15 slides, real screenshots, QR built in), `CHAMPIONSHIP_V2_NOTES.md`; copies in `submission_final/01_*` | V2 built, rendered, three critique rounds | — | all 15 slides rendered and inspected; QR decodes |
+| 5 | 2-minute real-agent demo | **PASS locally** (approved by Ahmad 2026-12-05; not uploaded) | `competition/video/take_2026-12-05T00-49-52/final.mp4` (1:52) + `narration_final.srt`; copies in `submission_final/03_*` | — | upload after the portal check (A6, A9) | live Gemini `inc_c2128855e6`, 13 model calls, manual approval, VERIFIED |
+| 6 | 6-minute pitch with the demo | **PASS locally** (approved by Ahmad 2026-12-05; not uploaded) | `competition/video/pitch_2026-12-05T17-49-54/pitch_final.mp4` + `pitch_captions.srt`; tools `./scripts/dev.ps1 pitch-record`, `build_pitch_presentation.py`, `pitch-cut` | one-take camera recorder with teleprompter; slides synced to the founder's words (local faster-whisper transcript); demo unchanged | upload unlisted with captions at submission (A11); confirm the 6:00 limit in the portal (A9) | verified 2026-12-05: 5:44, 13 slide changes checked on frames, loudness matched (−16.8 / −17.0 LUFS), 94 captions, no overlaps |
 | 7 | Business Model Canvas | **PASS** (hypotheses labelled) | `BUSINESS_MODEL_CANVAS.md` | founder location corrected | export to PDF if the portal needs it | proposed (unvalidated) |
 | 8 | Agent Card | **PASS** except the contact email | `AGENT_CARD.md` | owner line: Ahmad Essam Abdelaziz, AAST, Egypt | email (A3) | verified against code |
 | 9 | English materials | **PASS** | all docs | — | — | verified |
@@ -58,8 +60,8 @@ contact details, and real interviews. The public demo is live at https://integra
 | 17 | CI green on the current commit | **PASS** for `61b41bd` | `.github/workflows/ci.yml` | — | — | run 47451237519 |
 | 18 | No secrets or private data committed | **PASS** | FINAL_RELEASE_CHECKLIST scan | re-scanned incl. screenshots and deck | B4 (`.claude/launch.json`) | verified |
 | 19 | Live AI distinguished from the baseline | **PASS** | UI banners, eval lab labels, deck slide 9 notes | — | — | verified (screenshots) |
-| 20 | Portal submission (4 Dec 2026 – 4 Jan 2027) | **USER ACTION** | USER_ACTIONS A9, A11 | — | submit | — |
-| 21 | Placeholders tracked | **PASS** | `PLACEHOLDER_REGISTER.md` | created | fill (A3, A5–A7) | verified by search |
+| 20 | Portal submission (deadline day and timezone to confirm) | **USER ACTION** | `SUBMISSION_PACKAGE.md`, `competition/submission_final/`, USER_ACTIONS A9, A11, A12 | submission folder and portal entry list prepared 2026-12-05 | log in, check rules, approve uploads, submit | — |
+| 21 | Placeholders tracked | **PASS** | `PLACEHOLDER_REGISTER.md` | updated 2026-12-05: only the optional contact email remains | A3 if needed | verified by search |
 
 ## Corrections made this session
 - **Founder location:** "the founder is based in the UAE", "UAE-first through the founder's network" and "here in the

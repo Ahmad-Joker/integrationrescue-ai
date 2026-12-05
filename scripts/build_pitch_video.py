@@ -1,7 +1,7 @@
 """Join the finished two-minute demo and your presentation recording into the six-minute pitch (ffmpeg).
 
     python scripts/build_pitch_video.py --demo competition/video/take_<stamp>/final.mp4 --talk <presentation.mp4>
-        [--talk-from 1.5] [--talk-to 241.0] [--out competition/video/pitch_<stamp>]
+        [--talk-from 1.5] [--talk-to 241.0] [--talk-srt talk_captions.srt] [--out competition/video/pitch_<stamp>]
 
 Input: the demo cut (final.mp4, with narration_final.srt next to it if present) and the presentation recording
 exported from PowerPoint (Slide Show > Record > Export > MP4, 1080p) or Clipchamp. --talk-from/--talk-to trim the
@@ -14,6 +14,8 @@ What it does and refuses:
 - a pitch longer than 6:00 is refused; above 5:55 it warns;
 - captions: the demo's cues are copied exactly; the presentation's cues are a DRAFT, spread over your detected speech
   in proportion to the words of PITCH_SCRIPT_6_MIN.md. Correct them (or use YouTube's auto-captions) before upload.
+  --talk-srt uses captions made for the recording instead (build_pitch_presentation.py writes them), shifted by the
+  trim; the captions are also embedded as a subtitle track (players show them with CC; nothing is burned in).
 """
 
 from __future__ import annotations
@@ -112,6 +114,15 @@ def read_srt(path: Path) -> list[tuple[float, float, str]]:
     return cues
 
 
+def embed_captions(video: Path, srt: Path) -> None:
+    """Add the captions as a selectable subtitle track (stream copy: picture and sound are not re-encoded)."""
+    tmp = video.with_name(video.stem + ".subs.mp4")
+    run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(video), "-i", str(srt), "-map", "0",
+         "-map", "1", "-c", "copy", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng", "-movflags", "+faststart",
+         str(tmp)])
+    tmp.replace(video)
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -119,6 +130,7 @@ def main() -> None:
     ap.add_argument("--talk", type=Path, required=True, help="your presentation recording (mp4)")
     ap.add_argument("--talk-from", type=float, default=0.0, help="seconds to skip at the start of the recording")
     ap.add_argument("--talk-to", type=float, help="end of the recording to keep (seconds)")
+    ap.add_argument("--talk-srt", type=Path, help="captions for the recording (seconds from its start)")
     ap.add_argument("--out", type=Path, help="output folder (default competition/video/pitch_<date-time>)")
     a = ap.parse_args()
     demo, talk = a.demo.resolve(), a.talk.resolve()
@@ -148,20 +160,28 @@ def main() -> None:
 
     demo_srt = demo.parent / "narration_final.srt"
     cues = read_srt(demo_srt) if demo_srt.exists() else []
-    s0, s1 = speech_span(talk, t_from, t_to)
-    cues += [(d_demo + x, d_demo + y, s) for x, y, s in talk_cues(script_sentences(), s0, s1)]
-    (out / "pitch_captions.srt").write_text(
+    if a.talk_srt:
+        talk_part = [(x - t_from, y - t_from, s) for x, y, s in read_srt(a.talk_srt.resolve()) if y > t_from]
+        talk_note = f"from {a.talk_srt.name}, shifted by the trim"
+    else:
+        s0, s1 = speech_span(talk, t_from, t_to)
+        talk_part = talk_cues(script_sentences(), s0, s1)
+        talk_note = "DRAFT, proportional to script words; correct before upload"
+    cues += [(d_demo + max(x, 0.0), d_demo + y, s) for x, y, s in talk_part if x < t_to - t_from]
+    srt = out / "pitch_captions.srt"
+    srt.write_text(
         "\n".join(f"{i}\n{srt_time(x)} --> {srt_time(y)}\n{s}\n" for i, (x, y, s) in enumerate(cues, 1)),
         encoding="utf-8")
+    embed_captions(final, srt)
     (out / "pitch_edit.json").write_text(json.dumps({
         "demo": str(demo), "talk": str(talk), "demo_s": round(d_demo, 3), "talk_trim_s": [t_from, round(t_to, 3)],
         "talk_gain_db": gain, "demo_lufs": l_demo, "talk_lufs_before": l_talk, "length_s": round(duration(final), 3),
         "captions": {"demo": "copied from narration_final.srt" if demo_srt.exists() else "none found",
-                     "presentation": "DRAFT, proportional to script words; correct before upload"},
+                     "presentation": talk_note, "embedded": "mov_text subtitle track (English)"},
     }, indent=2) + "\n", encoding="utf-8")
     print(f"pitch:     {final}  ({duration(final):.1f} s; demo {d_demo:.1f} s + presentation {t_to - t_from:.1f} s)")
     print(f"loudness:  demo {l_demo} LUFS, presentation {l_talk} LUFS -> gain {gain:+} dB")
-    print(f"captions:  {out / 'pitch_captions.srt'} (presentation part is a draft)")
+    print(f"captions:  {srt} ({'from --talk-srt' if a.talk_srt else 'presentation part is a draft'}; also embedded)")
     if warning:
         print(warning)
     print("Check before upload: your face is visible from the end of the demo to the end; no other window or "

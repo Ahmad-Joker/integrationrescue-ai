@@ -17,6 +17,9 @@ deployed on Render's free plan at https://integrationrescue-demo.onrender.com (v
   take (2026-12-05, `inc_c2128855e6`, live Gemini, approved by the founder's own click, VERIFIED) is cut to 1:52 with
   the founder's synced voice-over (local, gitignored, awaiting the founder's approval; not uploaded). The editor's
   `--recut` option moves shot boundaries onto narration beats without replaying or reordering footage.
+- Pitch: recording kit ready (teleprompter deck `competition/IntegrationRescue_Pitch_Recording.pptx`,
+  `./scripts/dev.ps1 pitch-cut` joins the demo and the presentation and refuses more than 6:00). The presentation
+  recording itself is a founder action (USER_ACTIONS A8).
 
 ## Implemented
 Simulators (billing, entitlements, webhooks, logs) · sync service running customer code in limited child processes ·

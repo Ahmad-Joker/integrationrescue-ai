@@ -15,6 +15,8 @@
   ./scripts/dev.ps1 preflight   # every check to run before deploying (tests, build, container)
   ./scripts/dev.ps1 demo-video  # record a live-Gemini take on the public demo; you click Approve yourself
   ./scripts/dev.ps1 demo-cut <take folder> [--voice narration.m4a]   # cut the take onto the 2-minute script
+  ./scripts/dev.ps1 pitch-deck  # teleprompter deck for recording the pitch (competition slides, narration as notes)
+  ./scripts/dev.ps1 pitch-cut --demo <final.mp4> --talk <recording.mp4>   # join demo + presentation, max 6:00
 #>
 param([Parameter(Position = 0)][string]$Command = "help",
       [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
@@ -58,6 +60,8 @@ switch ($Command) {
     try { node "$Root\frontend\scripts\record-demo-video.mjs" @Rest } finally { Remove-Item Env:IR_ACCESS_TOKEN }
   }
   "demo-cut" { & $Py "$Root\scripts\build_demo_video.py" @Rest }
+  "pitch-deck" { python "$Root\scripts\build_pitch_recording_deck.py" }  # python-pptx is in the system Python
+  "pitch-cut" { & $Py "$Root\scripts\build_pitch_video.py" @Rest }
   "reset" {
     $var = Join-Path $Root "var"
     if (Test-Path $var) { Remove-Item -Recurse -Force $var; Write-Host "Removed $var (synthetic data only)" }

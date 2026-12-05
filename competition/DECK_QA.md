@@ -41,6 +41,13 @@ demo-video link, recording date, public demo URL and QR code are still placehold
 | Placeholders visible | slides 1, 7 and 15 show amber dashed `[PLACEHOLDER: …]` boxes |
 | Private data | none: fictional customer email (`.example` domain), fictional tenant; no keys, codes or local paths. File metadata: author = founder name |
 
+## Round 4 (2026-12-05): verified URL
+The public URL was verified (15/15 deterministic and live Gemini), so `placeholders.url` now holds
+`integrationrescue-demo.onrender.com`. `build_deck.py` renders a filled value as a normal box and a missing one as
+an amber dashed placeholder, and uses `competition/assets/qr_demo.png` for the QR when that file exists. Slide 15
+re-rendered and inspected: URL legible, no overflow; photo, QR and email still amber. Slide 7 unchanged (video link
+and date amber).
+
 ## What remains (founder)
-Add a photo, email, demo-video link and date, then (only after a verified deployment) the URL and QR code. Re-render,
-and re-check slides 1, 7 and 15. Optional polish in PowerPoint: brand fonts and a logo mark.
+Add a photo, email, demo-video link and date, and a QR image of the demo URL
+(`competition/assets/qr_demo.png`). Re-render, and re-check slides 1, 7 and 15. Optional polish in PowerPoint: brand fonts and a logo mark.

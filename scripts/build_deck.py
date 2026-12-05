@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COMP = ROOT / "competition"
 SHOTS = COMP / "screenshots"
+ASSETS = COMP / "assets"
 DATA = json.loads((COMP / "deck_data.json").read_text(encoding="utf-8"))
 PH = DATA["placeholders"]
 
@@ -133,6 +134,11 @@ def write_pptx() -> bool:
             run.font.color.rgb = rgb(color if i == 0 else MUTED)
 
     def placeholder(slide, x, y, w, h, value, size=14):
+        # A filled-in value (no "[PLACEHOLDER" marker) renders as normal text; a missing one stays amber and dashed.
+        if not value.startswith("["):
+            sh = box(slide, x, y, w, h, fill=PANEL2, line=ACCENT)
+            label_in(sh, value, size=size, color=TEXT, bold=True)
+            return sh
         sh = box(slide, x, y, w, h, fill=None, line=WARN, dash=True)
         label_in(sh, value, size=size, color=WARN, bold=True)
         return sh
@@ -414,7 +420,11 @@ def write_pptx() -> bool:
         ask = box(slide, 0.6, 4.55, 8.2, 1.35, fill=PANEL2, line=OK)
         label_in(ask, ["Seeking design partners", s["message"].replace("We're looking for design partners: ", "")],
                  size=19, color=OK, bold=True)
-        placeholder(slide, 9.4, 1.65, 3.3, 3.0, PH["qr"], size=13)
+        qr = ASSETS / "qr_demo.png"  # founder-made QR of the verified demo URL (see PLACEHOLDER_REGISTER)
+        if qr.is_file():
+            slide.shapes.add_picture(str(qr), Inches(9.55), Inches(1.65), Inches(3.0), Inches(3.0))
+        else:
+            placeholder(slide, 9.4, 1.65, 3.3, 3.0, PH["qr"], size=13)
         placeholder(slide, 9.4, 4.85, 3.3, 0.5, PH["url"], size=12)
         placeholder(slide, 9.4, 5.45, 3.3, 0.5, PH["email"], size=12)
         text(slide, 0.6, 6.15, 8.4, 0.45, s["repo"], 15, color=ACCENT)

@@ -10,8 +10,11 @@ deployed on Render's free plan at https://integrationrescue-demo.onrender.com (v
 - Container: image builds, refuses to start without an access code, runs as uid 10001, and passes
   `scripts/verify_deployment.py` 15/15 (deterministic).
 - Live Gemini end-to-end on the local demo server: 15/15, VERIFIED ([evidence/live](../evidence/live/README.md)).
-- CI: commit `f275ca1` (deck, pitch, demo package, validation kit, preflight) is green on GitHub (run 44259070565:
+- CI: commit `61b41bd` (test isolation from inherited deployment variables) is green on GitHub (run 47451237519:
   backend, frontend, container).
+- Demo video: an automated recorder and editor (`./scripts/dev.ps1 demo-video` / `demo-cut`) were tested on the
+  public URL with three live-Gemini rehearsal takes (all VERIFIED, cut to 1:52, stamped REHEARSAL). The submission
+  take (founder clicks Approve) and the voice-over are founder actions.
 
 ## Implemented
 Simulators (billing, entitlements, webhooks, logs) · sync service running customer code in limited child processes ·

@@ -1,6 +1,6 @@
 # Pitch deck specification (15 slides)
 
-**Status: final-design candidate awaiting founder assets (email, photo, demo video, public URL, QR code).** Generated from `competition/deck_data.json` by `scripts/build_deck.py` (2026-11-18). Edit the JSON, not this file. Every figure must match [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md). Visual QA: [DECK_QA.md](DECK_QA.md).
+**Status: final-design candidate awaiting founder assets (email, photo, demo video link and date, QR code image); public URL verified 2026-12-05.** Generated from `competition/deck_data.json` by `scripts/build_deck.py` (2026-11-18). Edit the JSON, not this file. Every figure must match [TECHNICAL_EVIDENCE.md](TECHNICAL_EVIDENCE.md). Visual QA: [DECK_QA.md](DECK_QA.md).
 
 Design: dark theme, one message per slide, real screenshots from a live Gemini run (fictional data, `competition/screenshots/`), large evidence numbers, the code-repair limitation shown at equal size, hypotheses labelled, amber placeholder boxes for missing founder assets. File: `IntegrationRescue_Competition_Deck.pptx`.
 

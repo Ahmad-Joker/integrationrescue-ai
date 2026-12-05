@@ -1,4 +1,4 @@
-# Placeholder register (2026-11-18)
+# Placeholder register (updated 2026-12-05)
 
 Every placeholder that is deliberately left in the submission materials. None can be filled from the repository:
 each needs Ahmad or a completed founder action. Search for them with
@@ -9,8 +9,8 @@ each needs Ahmad or a completed founder action. Search for them with
 | 1 | `competition/deck_data.json` (slides 1 and 15), the .pptx, `competition/AGENT_CARD.md`, `docs/JUDGE_ACCESS.md` | `[PLACEHOLDER: founder email]` | No verified public contact email has been provided; it must not be invented | Ahmad (choose a public address) | **Yes** (the Agent Card and deck need a contact) |
 | 2 | `competition/INTERVIEW_OUTREACH_MESSAGES.md` | `[your email]` | same as 1 | Ahmad | No (needed only for the cold email) |
 | 3 | `competition/deck_data.json` (slide 15), the .pptx | `[PLACEHOLDER: founder photo]` | needs a real photo of Ahmad | Ahmad | No, but strongly recommended (team slide) |
-| 4 | `deck_data.json` (slide 15), the .pptx, `docs/JUDGE_ACCESS.md` | `[PLACEHOLDER: public demo URL]` | **resolved in docs 2026-12-05**: https://integrationrescue-demo.onrender.com (verified 15/15 twice). Still a placeholder in the deck (slide 15) | Ahmad (deck rebuild with A7) | No longer blocking (judge page has it) |
-| 5 | `deck_data.json` (slide 15), the .pptx | `[PLACEHOLDER: QR code to demo]` | depends on 4 | Ahmad (generate from the verified URL) | No |
+| 4 | `deck_data.json` (slide 15), the .pptx, `docs/JUDGE_ACCESS.md` | `[PLACEHOLDER: public demo URL]` | **resolved in docs 2026-12-05**: https://integrationrescue-demo.onrender.com (verified 15/15 twice). Deck slide 15 filled and re-rendered 2026-12-05 | — | resolved |
+| 5 | `deck_data.json` (slide 15), the .pptx | `[PLACEHOLDER: QR code to demo]` | the URL is verified; generating a QR needs a library that was not installed here | Ahmad: Edge → open the demo URL → right-click → "Create QR code for this page" → save as `competition/assets/qr_demo.png`, then `python scripts/build_deck.py` | No |
 | 6 | `deck_data.json` (slide 7), the .pptx | `[PLACEHOLDER: 2-minute demo video link]` | the video has not been recorded | Ahmad (A5) | **Yes** |
 | 7 | `deck_data.json` (slide 7), the .pptx, `DEMO_SHOT_LIST.md`, `DEMO_BACKUP_PLAN.md` | `[PLACEHOLDER: recording date]` / `[recording date]` | depends on 6 | Ahmad | No (but caption the video with it) |
 | 8 | `docs/JUDGE_ACCESS.md` | `[PLACEHOLDER: host and plan]` | **resolved 2026-12-05**: Render, free plan | — | — |

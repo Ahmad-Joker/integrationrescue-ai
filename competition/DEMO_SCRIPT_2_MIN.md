@@ -6,7 +6,7 @@ and leave a short pause after the approval click and on the verifier. It is reco
 `DEMO_RECORDING_CHECKLIST.md`). Agent waiting time is cut, and every cut is captioned. Nothing is staged: if the run
 differs, narrate what it actually did.
 
-Setup off camera: local demo server or deployed URL, state reset, incident "Paid for Pro, still on Free" selected,
+Recording: `DEMO_RECORDING_CHECKLIST.md` Route A records the screen part automatically from a real live run on the public demo and cuts it to these timestamps (the editor reads this table). Setup off camera for a manual take: deployed URL or local demo server, state reset, incident "Paid for Pro, still on Free" selected,
 decision maker **Live AI agent (Gemini)**.
 
 | Time | Screen | Narration |

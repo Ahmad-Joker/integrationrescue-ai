@@ -46,3 +46,19 @@ Both runs of `scripts/verify_deployment.py` against the public URL passed 15/15:
 | Other checks | HTTP redirects to HTTPS (301); CSP, `X-Frame-Options: DENY`, `nosniff`, `no-referrer` present; the access code, admin code and Gemini key were searched for in `/`, `/api/health`, `/api/incidents`, the incident detail, `/api/demo/featured` and `/api/evals`: not found. Reads stay open by design (fictional data); every state change needs the access code |
 
 One live run is a demonstration, not a reliability measurement.
+
+## Demo-video pipeline rehearsals, 2026-12-05 (public URL)
+While building the automated demo recorder (`frontend/scripts/record-demo-video.mjs`) and editor
+(`scripts/build_demo_video.py`), these real incidents ran on https://integrationrescue-demo.onrender.com with
+**live Gemini** `gemini-3.1-flash-lite`. In each one the approval was clicked by the recorder in rehearsal mode, so the
+cuts are stamped "REHEARSAL". The footage is gitignored and not for submission.
+
+| Incident | Model calls | Outcome | Note |
+|---|---|---|---|
+| `inc_5ab1196eca` | 12 | VERIFIED | rehearsal take 1 |
+| `inc_45efdb1843` | 13 | VERIFIED | rehearsal take 2 (the reference cut) |
+| `inc_8b64c6b623` | 13 | VERIFIED | meant as a no-cost deterministic dry run; a recorder bug left the server default (Gemini) selected. Fixed: the recorder now always selects the requested provider explicitly |
+| (id not kept) | — | stopped at the approval gate | first attempt; the recorder hit a locator error before approving. Fixed |
+
+A later deterministic dry run (`inc_6b0cabda0b`, `mode=deterministic`) confirmed that the editor **refuses** to build
+a demo cut from non-live footage.

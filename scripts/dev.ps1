@@ -13,6 +13,8 @@
   ./scripts/dev.ps1 verify --url http://127.0.0.1:8080   # end-to-end check (needs $env:IR_ACCESS_TOKEN)
   ./scripts/dev.ps1 record      # fresh live-Gemini judge demo for recording the 2-minute video
   ./scripts/dev.ps1 preflight   # every check to run before deploying (tests, build, container)
+  ./scripts/dev.ps1 demo-video  # record a live-Gemini take on the public demo; you click Approve yourself
+  ./scripts/dev.ps1 demo-cut <take folder> [--voice narration.m4a]   # cut the take onto the 2-minute script
 #>
 param([Parameter(Position = 0)][string]$Command = "help",
       [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
@@ -48,6 +50,14 @@ switch ($Command) {
   "verify" { & $Py "$Root\scripts\verify_deployment.py" @Rest }
   "record" { & "$Root\scripts\record_demo.ps1" }
   "preflight" { & "$Root\scripts\deploy_preflight.ps1" }
+  "demo-video" {
+    # The access code comes from the gitignored .env.render and lives only in this process (never printed).
+    $line = Get-Content (Join-Path $Root ".env.render") | Where-Object { $_ -match '^IR_ACCESS_TOKEN=' }
+    if (-not $line) { throw "IR_ACCESS_TOKEN not found in .env.render" }
+    $env:IR_ACCESS_TOKEN = $line.Split('=', 2)[1]
+    try { node "$Root\frontend\scripts\record-demo-video.mjs" @Rest } finally { Remove-Item Env:IR_ACCESS_TOKEN }
+  }
+  "demo-cut" { & $Py "$Root\scripts\build_demo_video.py" @Rest }
   "reset" {
     $var = Join-Path $Root "var"
     if (Test-Path $var) { Remove-Item -Recurse -Force $var; Write-Host "Removed $var (synthetic data only)" }

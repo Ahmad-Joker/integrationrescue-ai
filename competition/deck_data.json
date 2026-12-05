@@ -1,9 +1,9 @@
 {
   "title": "IntegrationRescue: competition deck",
-  "status": "final-design candidate awaiting founder assets (email, photo, demo video, public URL, QR code)",
+  "status": "final-design candidate awaiting founder assets (email, photo, demo video link and date, QR code image); public URL verified 2026-12-05",
   "updated": "2026-11-18",
   "founder": {"name": "Ahmad Essam Abdelaziz", "role": "BSc Artificial Intelligence student, AAST (expected 2027) · AI-agent and software developer", "base": "Egypt"},
-  "placeholders": {"email": "[PLACEHOLDER: founder email]", "url": "[PLACEHOLDER: public demo URL]", "video": "[PLACEHOLDER: 2-minute demo video link]", "date": "[PLACEHOLDER: recording date]", "qr": "[PLACEHOLDER: QR code to demo]", "photo": "[PLACEHOLDER: founder photo]"},
+  "placeholders": {"email": "[PLACEHOLDER: founder email]", "url": "integrationrescue-demo.onrender.com", "video": "[PLACEHOLDER: 2-minute demo video link]", "date": "[PLACEHOLDER: recording date]", "qr": "[PLACEHOLDER: QR code to demo]", "photo": "[PLACEHOLDER: founder photo]"},
   "note": "Source of truth for PITCH_DECK.md and the .pptx (scripts/build_deck.py). Figures must match competition/TECHNICAL_EVIDENCE.md. Screenshots: competition/screenshots (live Gemini run inc_2376f4f829, fictional data).",
   "slides": [
     {"n": 1, "layout": "title", "title": "IntegrationRescue",

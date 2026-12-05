@@ -7,7 +7,7 @@ Founder-only actions (accounts, recordings, interviews, submission) are tracked 
 |---|---|---|---|---|---|---|
 | 1 | Push the 2026-11-18 changes; confirm all three CI jobs are green | P0 | .github/workflows/ci.yml | founder OK to push | run green on GitHub | done (`f275ca1`, run 44259070565, all 3 jobs green); next push needs founder OK |
 | 2 | Deploy the container and verify the public URL (deterministic + live) | P0 | Dockerfile, render.yaml, scripts/verify_deployment.py | hosting account (founder) | two 15/15 runs against the URL recorded in JUDGE_ACCESS | done 2026-12-05: https://integrationrescue-demo.onrender.com, deterministic 15/15 + live Gemini 15/15; keep it alive (USER_ACTIONS A10) |
-| 3 | Record the 2-minute live demo and the 6-minute pitch | P0 | competition/DEMO_*, PITCH_* | #2 (done) | videos uploaded unlisted | founder; can record on the public URL |
+| 3 | Record the 2-minute live demo and the 6-minute pitch | P0 | competition/DEMO_*, PITCH_* | #2 (done) | videos uploaded unlisted | demo: recorder + editor ready and tested (DEMO_RECORDING_CHECKLIST Route A); founder records the take and voice-over; pitch: founder |
 | 4 | Customer discovery: 8–10 interviews, fill VALIDATION_EVIDENCE | P0 (business) | competition/PROBLEM_VALIDATION_PLAN.md | founder | evidence file filled with real notes | todo |
 | 5 | Run the coding-agent comparison (10 cases) | P1 | integrationrescue/comparison.py, competition/COMPARISON_PROTOCOL.md | a coding-agent account; independent operator ideally | `evidence/comparison/RESULTS.md` filled | harness done, runs todo |
 | 6 | More live runs: schema_drift (code repair) and a stronger model | P1 | evaluation.py | quota / billing decision | code-repair rate on ≥6 scored runs | partial |

@@ -29,3 +29,6 @@ frontend/playwright-report/
 Thumbs.db
 .vscode/
 .idea/
+
+# Demo video takes (raw footage and cuts are large; keep them out of git)
+competition/video/

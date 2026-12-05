@@ -77,11 +77,66 @@ def narration_srt(rows: list[tuple[int, int, str]]) -> str:
     return "\n".join(cues)
 
 
+def default_windows(ev: dict, seg: list[float]) -> list[tuple[float, float]]:
+    """Source window in raw.webm for each scripted shot; only shot 3 is sped up (agent waiting time).
+
+    The approval shot ends 2.5 s after the click. When the reviewer approved quickly, its natural start would fall
+    inside the repair shot and replay footage, so a window never starts before the previous one ends: the video then
+    only ever moves forward through the recording.
+    """
+    src = [
+        (ev["s1_new_incident"], ev["s1_new_incident"] + seg[0]),
+        (ev["s2_create"], ev["s2_create"] + seg[1]),
+        (ev["s3_investigation"], ev["s3_end"]),
+        (ev["s4_root_cause"], ev["s4_root_cause"] + seg[3]),
+        (ev["s5_repair"], ev["s5_repair"] + seg[4]),
+        (ev["approved"] - (seg[5] - 2.5), ev["approved"] + 2.5),
+        (ev["s7_verification"], ev["s7_verification"] + seg[6]),
+        (ev["s8_eval"], ev["s8_eval"] + seg[7]),
+    ]
+    for i in range(1, len(src)):
+        if i != 2 and src[i][0] < src[i - 1][1]:
+            src[i] = (src[i - 1][1], src[i - 1][1] + seg[i])
+    return src
+
+
+def apply_recut(recut: dict, seg: list[float], src: list[tuple[float, float]], ev: dict,
+                ) -> tuple[list[float], list[tuple[float, float]], list[float]]:
+    """Move shot boundaries onto narration beats using other frames of the same recording.
+
+    Each entry picks a new source window for one shot (1-based) at normal speed. Guard rails: never shot 3 (the only
+    sped-up shot); windows inside the recording; every shot later in the recording than the one before it (nothing
+    replayed or reordered); the approval shot must still contain the real click; at most 1 s of holding the last
+    frame; and the total length is unchanged.
+    """
+    seg, src, hold = list(seg), list(src), [0.0] * len(seg)
+    seen: set[int] = set()
+    for item in recut.get("shots", []):
+        i = int(item["shot"]) - 1
+        s0, s1 = (float(x) for x in item["source_s"])
+        d = float(item.get("duration", s1 - s0))
+        if i == 2 or not 0 <= i < len(seg) or i in seen:
+            sys.exit(f"recut refused: shot {i + 1} cannot be recut (shot 3 is the sped-up shot; one entry per shot)")
+        if not (0 <= s0 < s1 <= ev["end"] + 0.05) or d < s1 - s0 - 1e-6 or d - (s1 - s0) > 1.0:
+            sys.exit(f"recut refused: shot {i + 1} window {s0}-{s1} for {d}s (no speed-up, hold at most 1 s)")
+        if i == 5 and not s0 < ev["approved"] < s1:
+            sys.exit("recut refused: the approval shot must contain the real approval click")
+        seg[i], src[i], hold[i] = d, (s0, s1), round(d - (s1 - s0), 3)
+        seen.add(i)
+    # Every shot must come later in the recording than the one before it: no replayed or reordered agent activity.
+    if any(src[i][0] < src[i - 1][1] - 1e-6 for i in range(1, len(src))):
+        sys.exit("recut refused: shots must stay in recording order without overlapping")
+    if abs(sum(seg) - sum(float(b - a) for a, b, _ in script_rows())) > 1e-6:
+        sys.exit(f"recut refused: total length {sum(seg):.2f}s differs from the script")
+    return seg, src, hold
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # the speed caption uses ×
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("take", type=Path)
     ap.add_argument("--voice", type=Path, help="your recorded narration (m4a/wav/mp3), mixed into final.mp4")
+    ap.add_argument("--recut", type=Path, help="JSON with per-shot source windows that land cuts on narration beats")
     ap.add_argument("--burn-subs", action="store_true", help="also burn the narration subtitles into the video")
     a = ap.parse_args()
     take = a.take.resolve()
@@ -112,17 +167,12 @@ def main() -> None:
 
     rows = script_rows()
     seg = [b - a for a, b, _ in rows]
-    # Source window in raw.webm for each scripted segment; only segment 3 is sped up (agent waiting time).
-    src = [
-        (ev["s1_new_incident"], ev["s1_new_incident"] + seg[0]),
-        (ev["s2_create"], ev["s2_create"] + seg[1]),
-        (ev["s3_investigation"], ev["s3_end"]),
-        (ev["s4_root_cause"], ev["s4_root_cause"] + seg[3]),
-        (ev["s5_repair"], ev["s5_repair"] + seg[4]),
-        (ev["approved"] - (seg[5] - 2.5), ev["approved"] + 2.5),
-        (ev["s7_verification"], ev["s7_verification"] + seg[6]),
-        (ev["s8_eval"], ev["s8_eval"] + seg[7]),
-    ]
+    src = default_windows(ev, seg)
+    script_starts = [float(r[0]) for r in rows]
+    hold = [0.0] * 8
+    recut = json.loads(a.recut.read_text("utf-8")) if a.recut else None
+    if recut:
+        seg, src, hold = apply_recut(recut, seg, src, ev)
     speed = max(1.0, (src[2][1] - src[2][0]) / seg[2])
     speed_label = f"{speed:.0f}×" if speed >= 1.95 else f"{speed:.1f}×"
 
@@ -133,18 +183,28 @@ def main() -> None:
         sys.exit("no usable font found (looked for Segoe UI Bold, Arial Bold, DejaVu Sans Bold)")
     shutil.copy(font, work / "font.ttf")
 
-    starts = [rows[i][0] for i in range(8)]
+    starts = [round(sum(seg[:i]), 3) for i in range(8)]
+
+    def moved(t0: float, t1: float) -> tuple[float, float]:
+        """Script-time caption -> cut time, following its shot when a recut moved that shot's boundaries."""
+        i = max(k for k in range(8) if script_starts[k] <= t0)
+        end = starts[i] + seg[i]
+        b = end if t1 >= script_starts[i] + (rows[i][1] - rows[i][0]) else min(t1 - script_starts[i] + starts[i], end)
+        return round(t0 - script_starts[i] + starts[i], 3), round(b, 3)
     overlays: list[tuple[float, float, str, str]] = []  # (from, to, text, position)
     for a0, b0, cap in shot_captions():
         if speed > 1.05:
             cap = re.sub(r"Sped up \d+(\.\d+)?×", f"Sped up {speed_label}", cap)
         else:
             cap = re.sub(r"Sped up \d+(\.\d+)?× · ", "", cap)
-        overlays.append((a0, b0, cap, "top"))
+        overlays.append((*moved(a0, b0), cap, "top"))
     date = meta["recorded_at"][:10]
     overlays.append((0, 5, f"IntegrationRescue · live Gemini run recorded {date} · {meta['incident']}", "lower"))
-    overlays.append((starts[5], starts[5] + 3, "Cut: reviewer reading time shortened", "corner"))
-    overlays.append((starts[6], starts[6] + 3, "Cut: waiting for verification", "corner"))
+    # Caption every shot change that skips recorded time (a backward jump in the default approval window included).
+    cut_labels = {5: "Cut: reviewer reading time shortened", 6: "Cut: waiting for verification", 7: "Cut: page loading"}
+    for i in range(1, 8):
+        if abs(src[i][0] - src[i - 1][1]) > 0.1:
+            overlays.append((starts[i], starts[i] + 3, cut_labels.get(i, "Cut"), "corner"))
     if meta.get("approval") != "manual":
         overlays.append((0, sum(seg), "REHEARSAL · approval clicked by script · not for submission", "stamp"))
 
@@ -188,14 +248,16 @@ def main() -> None:
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                         "-i", str(draft), "-i", str(a.voice.resolve()),
                         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-                        "-af", "apad", "-t", str(sum(seg)), str(final)], check=True)
+                        "-af", "apad", "-t", f"{sum(seg):.3f}", str(final)], check=True)
 
     (take / "edit.json").write_text(json.dumps({
         "incident": meta["incident"], "mode": meta["mode"], "provider": meta["provider"], "outcome": meta["outcome"],
-        "approval": meta.get("approval"), "length_s": sum(seg), "investigation_speed": round(speed, 2),
-        "segments": [{"script": f"{r[0]}-{r[1]}s", "source_s": [round(s0, 2), round(s1, 2)],
-                      "speed": round(speed if i == 2 else 1.0, 2)}
+        "approval": meta.get("approval"), "length_s": round(sum(seg), 3), "investigation_speed": round(speed, 2),
+        "segments": [{"script": f"{r[0]}-{r[1]}s", "cut_s": [starts[i], round(starts[i] + seg[i], 3)],
+                      "source_s": [round(s0, 2), round(s1, 2)], "speed": round(speed if i == 2 else 1.0, 2),
+                      **({"hold_last_frame_s": hold[i]} if hold[i] else {})}
                      for i, (r, (s0, s1)) in enumerate(zip(rows, src, strict=True))],
+        **({"recut": recut} if recut else {}),
         "captions": [{"from": t0, "to": t1, "text": t} for t0, t1, t, _ in overlays],
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
@@ -208,7 +270,7 @@ def main() -> None:
     for tool, line in narrated.items():
         if tool not in tools:
             print(f"WARNING: the narration says \"{line}\" but this run never called {tool}: adapt that sentence")
-    print(f"draft:     {draft}  ({sum(seg)} s, investigation sped up {speed_label})")
+    print(f"draft:     {draft}  ({sum(seg):.2f} s, investigation sped up {speed_label})")
     print(f"subtitles: {take / 'narration.srt'}")
     if final:
         print(f"final:     {final}")

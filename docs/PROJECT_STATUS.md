@@ -14,7 +14,9 @@ deployed on Render's free plan at https://integrationrescue-demo.onrender.com (v
   backend, frontend, container).
 - Demo video: an automated recorder and editor (`./scripts/dev.ps1 demo-video` / `demo-cut`) were tested on the
   public URL with three live-Gemini rehearsal takes (all VERIFIED, cut to 1:52, stamped REHEARSAL). The submission
-  take (founder clicks Approve) and the voice-over are founder actions.
+  take (2026-12-05, `inc_c2128855e6`, live Gemini, approved by the founder's own click, VERIFIED) is cut to 1:52 with
+  the founder's synced voice-over (local, gitignored, awaiting the founder's approval; not uploaded). The editor's
+  `--recut` option moves shot boundaries onto narration beats without replaying or reordering footage.
 
 ## Implemented
 Simulators (billing, entitlements, webhooks, logs) · sync service running customer code in limited child processes ·

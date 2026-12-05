@@ -57,6 +57,22 @@ This writes `final.mp4`: video with captions plus your voice, exactly 1:52. If y
 re-record more tightly rather than speaking faster. (Clipchamp, which ships with Windows 11, also works if you prefer
 to drag the voice under the video by hand.)
 
+**Syncing the voice-over (what was done for the 2026-12-05 submission take).** Keep the original recording and make
+only timing and level edits with ffmpeg: a uniform delay, a pause lengthened or shortened at a sentence boundary
+where a shot needs it, and a gentle volume lift with a limiter. Do not change speed or pitch. Then check frames at
+every shot change against when each sentence actually starts (not against the proportional `narration.srt`).
+
+**Moving a shot boundary onto a narration beat (`--recut`).** If a shot change lands badly (a page still loading, a
+tab not yet open), give the editor other frames of the same recording:
+```powershell
+./scripts/dev.ps1 demo-cut competition/video/take_<date-time> --recut competition/video/take_<date-time>/recut.json --voice <synced voice>
+```
+`recut.json` lists `{"shot": n, "source_s": [start, end]}` entries (optional `"duration"` to hold the last frame).
+The editor refuses a recut that touches the sped-up investigation shot, speeds anything up, holds a frame for more
+than 1 s, leaves the real approval click out of the approval shot, puts any shot earlier in the recording than the
+one before it, or changes the total length. Every shot change that skips recorded time gets a "Cut:" caption, and
+`edit.json` records the windows and the reason. Tests: `backend/tests/unit/test_demo_recut.py`.
+
 ### 5. Before anyone else sees it
 - [ ] Watch `final.mp4` end to end with sound
 - [ ] No access code, `.env` content, email address of yours, or other tab is visible (the take shows only the demo)

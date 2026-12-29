@@ -26,12 +26,22 @@ verifier confirms the business state (correct plan, exactly one charge, exactly 
 | Readiness | [competition/SUBMISSION_READINESS.md](competition/SUBMISSION_READINESS.md) · founder actions [competition/USER_ACTIONS.md](competition/USER_ACTIONS.md) · placeholders [competition/PLACEHOLDER_REGISTER.md](competition/PLACEHOLDER_REGISTER.md) |
 
 ## What the evidence shows (recorded, reproducible)
+Five-minute summary with the re-run results and how to reproduce them: [PROJECT_EVIDENCE.md](PROJECT_EVIDENCE.md).
+
 - **Live Gemini agent** (`gemini-3.1-flash-lite`, free tier) diagnosed 31/31 scored incidents correctly across 3
   evaluation runs. After the edit-schema fix it reached the correct outcome in 16/17 runs: 11/11 configuration and
   trust-change repairs VERIFIED, 3/3 no-action cases, 2/2 outages INDETERMINATE.
 - **Code repair by the live model is not established** (0/5 scored runs; 1 standalone success).
 - **0 false success claims and 0 duplicate charges** in all 72 recorded runs (36 baseline, 36 live).
 - The **deterministic baseline** (rule-based, *not* an LLM) gets 18/22 on 5 families and is used for CI and comparison.
+
+## See it
+
+Captured from the demo with fictional data ([all 14 screenshots](competition/screenshots/)).
+
+| Incident overview | Human approval gate | Independent verification |
+|---|---|---|
+| ![Incident overview](competition/screenshots/04_incident_overview.png) | ![Approval required before any patch is applied](competition/screenshots/09_approval_gate.png) | ![Unpatched reproduction fails (plan free, 0 grants); patched replay passes (plan pro, 1 charge, 1 grant)](competition/screenshots/12_verified_overview.png) |
 
 ## How it works
 Intake → investigate (hypotheses + typed, phase-gated tools) → reproduce in an isolated copy → patch (policy check,
